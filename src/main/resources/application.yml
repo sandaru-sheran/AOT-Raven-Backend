@@ -1,0 +1,52 @@
+spring:
+  config:
+    import: optional:file:.env[.properties]
+  application:
+    name: aotr-backend
+  datasource:
+    url: ${AOTR_DATABASE_URL:}
+    username: ${AOTR_DATABASE_USERNAME:}
+    password: ${AOTR_DATABASE_PASSWORD:}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+  flyway:
+    enabled: ${AOTR_FLYWAY_ENABLED:false}
+    locations: classpath:db/migration
+    baseline-on-migrate: false
+    validate-on-migrate: true
+
+aotr:
+  web:
+    allowed-origins: ${AOTR_ALLOWED_ORIGINS:http://localhost:4200}
+    requests-per-minute: ${AOTR_REQUESTS_PER_MINUTE:60}
+    authentication-requests-per-minute: ${AOTR_AUTH_REQUESTS_PER_MINUTE:10}
+  database:
+    url: ${AOTR_DATABASE_URL:}
+    username: ${AOTR_DATABASE_USERNAME:}
+    password: ${AOTR_DATABASE_PASSWORD:}
+  security:
+    jwt:
+      issuer: ${AOTR_JWT_ISSUER:}
+      audience: ${AOTR_JWT_AUDIENCE:}
+      signing-secret: ${AOTR_JWT_SIGNING_SECRET:}
+      access-token-ttl: ${AOTR_JWT_ACCESS_TOKEN_TTL:15m}
+      refresh-token-ttl: ${AOTR_JWT_REFRESH_TOKEN_TTL:30d}
+  ai:
+    azure:
+      enabled: ${AOTR_AZURE_ENABLED:false}
+      endpoint: ${AOTR_AZURE_ENDPOINT:}
+      deployment: ${AOTR_AZURE_DEPLOYMENT:}
+      api-version: ${AOTR_AZURE_API_VERSION:}
+      api-key: ${AOTR_AZURE_API_KEY:}
+      connect-timeout: ${AOTR_AZURE_CONNECT_TIMEOUT:5s}
+      read-timeout: ${AOTR_AZURE_READ_TIMEOUT:30s}
+      maximum-output-tokens: ${AOTR_AZURE_MAXIMUM_OUTPUT_TOKENS:4096}
+  portfolio:
+    enabled: ${AOTR_PORTFOLIO_ENABLED:false}
+    base-url: ${AOTR_PORTFOLIO_BASE_URL:}
+    authentication-token: ${AOTR_PORTFOLIO_AUTHENTICATION_TOKEN:}
+    connect-timeout: ${AOTR_PORTFOLIO_CONNECT_TIMEOUT:5s}
+    read-timeout: ${AOTR_PORTFOLIO_READ_TIMEOUT:15s}
+  outbound:
+    maximum-response-bytes: ${AOTR_OUTBOUND_MAXIMUM_RESPONSE_BYTES:1048576}
+    maximum-redirects: ${AOTR_OUTBOUND_MAXIMUM_REDIRECTS:0}
+    request-timeout: ${AOTR_OUTBOUND_REQUEST_TIMEOUT:30s}
