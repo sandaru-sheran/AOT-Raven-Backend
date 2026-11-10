@@ -1,12 +1,18 @@
 spring:
   main:
-    web-application-type: none
+    web-application-type: servlet
   autoconfigure:
     exclude:
       - org.springframework.boot.autoconfigure.jdbc.DataSourceAutoConfiguration
       - org.springframework.boot.autoconfigure.flyway.FlywayAutoConfiguration
 
 aotr:
+  ai:
+    provider: azure
+    azure:
+      enabled: false
+      endpoint:
+      active-deployment:
   security:
     jwt:
       issuer: test-issuer

@@ -9,4 +9,6 @@ public interface CareerSkillRepository extends JpaRepository<CareerSkill, UUID> 
     List<CareerSkill> findAllByUserIdAndVerifiedTrue(UUID userId);
 
     java.util.Optional<CareerSkill> findByIdAndUserId(UUID id, UUID userId);
+
+    java.util.Optional<CareerSkill> findByUserIdAndSectionId(UUID userId, UUID sectionId);
 }

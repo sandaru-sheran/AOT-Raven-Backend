@@ -1,6 +1,8 @@
 package com.aotr.exception;
 
 import jakarta.servlet.http.HttpServletRequest;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.AccessDeniedException;
@@ -8,11 +10,14 @@ import org.springframework.security.authentication.AuthenticationCredentialsNotF
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 import java.time.Instant;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
+
+    private static final Logger log = LoggerFactory.getLogger(GlobalExceptionHandler.class);
 
     @ExceptionHandler(AuthenticationFailureException.class)
     public ResponseEntity<ApiError> authentication(AuthenticationFailureException exception,
@@ -51,6 +56,8 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(PersistenceOperationException.class)
     public ResponseEntity<ApiError> persistence(PersistenceOperationException exception,
                                                 HttpServletRequest request) {
+        log.error("Persistence failure id={} method={} path={}",
+                CorrelationIdFilter.currentId(request), request.getMethod(), request.getRequestURI(), exception);
         return error(HttpStatus.INTERNAL_SERVER_ERROR, "PERSISTENCE_FAILED",
                 "The requested operation could not be completed", request);
     }
@@ -58,6 +65,15 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(ResourceNotFoundException.class)
     public ResponseEntity<ApiError> notFound(ResourceNotFoundException exception,
                                               HttpServletRequest request) {
+        return error(HttpStatus.NOT_FOUND, "RESOURCE_NOT_FOUND",
+                "The requested resource was not found", request);
+    }
+
+    @ExceptionHandler(NoResourceFoundException.class)
+    public ResponseEntity<ApiError> noResource(NoResourceFoundException exception,
+                                                HttpServletRequest request) {
+        log.warn("No route or static resource id={} method={} path={}",
+                CorrelationIdFilter.currentId(request), request.getMethod(), request.getRequestURI());
         return error(HttpStatus.NOT_FOUND, "RESOURCE_NOT_FOUND",
                 "The requested resource was not found", request);
     }
@@ -71,6 +87,8 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ApiError> unexpected(Exception exception, HttpServletRequest request) {
+        log.error("Unexpected request failure id={} method={} path={}",
+                CorrelationIdFilter.currentId(request), request.getMethod(), request.getRequestURI(), exception);
         return error(HttpStatus.INTERNAL_SERVER_ERROR, "INTERNAL_ERROR",
                 "The request could not be completed", request);
     }

@@ -6,6 +6,8 @@ import com.aotr.exception.SensitiveDataRedactor;
 import jakarta.servlet.http.HttpServletRequest;
 import org.junit.jupiter.api.Test;
 import org.springframework.mock.web.MockHttpServletRequest;
+import org.springframework.http.HttpMethod;
+import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -37,5 +39,19 @@ class ErrorHandlingTest {
         assertThat(response.getBody()).isNotNull();
         assertThat(response.getBody().correlationId()).isEqualTo("request-42");
         assertThat(response.getBody().message()).isEqualTo("Login incorrect");
+    }
+
+    @Test
+    void unmappedRegistrationReturnsNotFoundInsteadOfInternalError() {
+        var request = new MockHttpServletRequest("POST", "/api/v1/auth/register");
+        request.setAttribute(com.aotr.exception.CorrelationIdFilter.ATTRIBUTE_NAME, "request-43");
+
+        var response = new GlobalExceptionHandler().noResource(
+                new NoResourceFoundException(HttpMethod.POST, "/api/v1/auth/register"), request);
+
+        assertThat(response.getStatusCode().value()).isEqualTo(404);
+        assertThat(response.getBody()).isNotNull();
+        assertThat(response.getBody().code()).isEqualTo("RESOURCE_NOT_FOUND");
+        assertThat(response.getBody().correlationId()).isEqualTo("request-43");
     }
 }

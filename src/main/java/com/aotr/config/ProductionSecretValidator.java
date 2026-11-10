@@ -34,9 +34,7 @@ public class ProductionSecretValidator implements InitializingBean {
 
         if (azure.isEnabled()) {
             require(missing, "aotr.ai.azure.endpoint", azure.getEndpoint());
-            require(missing, "aotr.ai.azure.deployment", azure.getDeployment());
-            require(missing, "aotr.ai.azure.api-version", azure.getApiVersion());
-            require(missing, "aotr.ai.azure.api-key", azure.getApiKey());
+            require(missing, "AOTR_AZURE_API_KEY", System.getenv("AOTR_AZURE_API_KEY"));
         }
         if (portfolio.isEnabled()) {
             require(missing, "aotr.portfolio.base-url", portfolio.getBaseUrl());

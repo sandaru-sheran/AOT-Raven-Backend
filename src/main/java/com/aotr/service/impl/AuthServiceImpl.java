@@ -13,13 +13,14 @@ import com.aotr.repository.RefreshTokenRepository;
 import com.aotr.repository.UserAccountRepository;
 import com.aotr.service.AuthService;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
 import org.springframework.security.oauth2.jwt.JwtClaimsSet;
 import org.springframework.security.oauth2.jwt.JwtEncoder;
 import org.springframework.security.oauth2.jwt.JwtEncoderParameters;
+import org.springframework.security.oauth2.jwt.JwsHeader;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
 
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
@@ -34,7 +35,6 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ThreadLocalRandom;
 
 @Service
-@ConditionalOnBean(UserAccountRepository.class)
 public class AuthServiceImpl implements AuthService {
 
     private static final int MAX_LOGIN_FAILURES = 5;
@@ -130,7 +130,8 @@ public class AuthServiceImpl implements AuthService {
                 .id(UUID.randomUUID().toString())
                 .claim("email", user.getEmail())
                 .build();
-        String access = jwtEncoder.encode(JwtEncoderParameters.from(claims)).getTokenValue();
+        JwsHeader header = JwsHeader.with(MacAlgorithm.HS256).build();
+        String access = jwtEncoder.encode(JwtEncoderParameters.from(header, claims)).getTokenValue();
         return new AuthResponse(access, refreshValue, accessExpires);
     }
 

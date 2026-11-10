@@ -6,7 +6,10 @@ import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.http.HttpStatus;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.web.filter.OncePerRequestFilter;
+import com.aotr.exception.CorrelationIdFilter;
 
 import java.io.IOException;
 import java.time.Clock;
@@ -16,6 +19,7 @@ import java.util.concurrent.ConcurrentHashMap;
 
 public class RateLimitFilter extends OncePerRequestFilter {
 
+    private static final Logger log = LoggerFactory.getLogger(RateLimitFilter.class);
     private final WebSecurityProperties properties;
     private final Clock clock;
     private final Map<String, Window> windows = new ConcurrentHashMap<>();
@@ -48,10 +52,18 @@ public class RateLimitFilter extends OncePerRequestFilter {
                         ? new Window(1, now.plusSeconds(60))
                         : new Window(current.count() + 1, current.expiresAt()));
         if (window.count() > limit) {
+            if (CorrelationIdFilter.isRegistration(request)) {
+                log.warn("Registration rate limit rejected id={} count={} limit={}",
+                        CorrelationIdFilter.currentId(request), window.count(), limit);
+            }
             response.setStatus(HttpStatus.TOO_MANY_REQUESTS.value());
             response.setHeader("Retry-After",
                     Long.toString(Math.max(1, window.expiresAt().getEpochSecond() - now.getEpochSecond())));
             return;
+        }
+        if (CorrelationIdFilter.isRegistration(request)) {
+            log.info("Registration rate limit passed id={} count={} limit={}",
+                    CorrelationIdFilter.currentId(request), window.count(), limit);
         }
         filterChain.doFilter(request, response);
     }

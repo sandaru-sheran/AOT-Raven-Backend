@@ -19,6 +19,9 @@ class ConfigurationPropertiesTest {
                     "aotr.security.jwt.access-token-ttl=10m",
                     "aotr.ai.azure.enabled=true",
                     "aotr.ai.azure.endpoint=https://approved-at-runtime",
+                    "aotr.ai.azure.active-deployment=fast",
+                    "aotr.ai.azure.deployments.fast.endpoint=https://fast-endpoint",
+                    "aotr.ai.azure.deployments.fast.deployment=gpt-5-nano",
                     "aotr.ai.azure.maximum-output-tokens=512");
 
     @Test
@@ -31,6 +34,9 @@ class ConfigurationPropertiesTest {
             assertThat(jwt.getAccessTokenTtl()).hasMinutes(10);
             assertThat(azure.isEnabled()).isTrue();
             assertThat(azure.getMaximumOutputTokens()).isEqualTo(512);
+            assertThat(azure.getActiveDeploymentProperties()).isNotNull();
+            assertThat(azure.getActiveDeploymentProperties().getDeployment())
+                    .isEqualTo("gpt-5-nano");
             assertThat(context.getEnvironment().getProperty("aotr.security.jwt.signing-secret"))
                     .isEqualTo("not-logged");
         });

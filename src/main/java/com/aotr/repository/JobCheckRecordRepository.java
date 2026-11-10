@@ -9,4 +9,6 @@ public interface JobCheckRecordRepository extends JpaRepository<JobCheckRecord, 
     boolean existsByUserIdAndCheckedAtAfter(UUID userId, Instant cutoff);
 
     Optional<JobCheckRecord> findByIdAndUserId(UUID id, UUID userId);
+    Optional<JobCheckRecord> findTopByUserIdAndStatusOrderByCheckedAtDesc(UUID userId,
+                                                                            com.aotr.entity.JobCheckStatus status);
 }

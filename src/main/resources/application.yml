@@ -8,6 +8,9 @@ spring:
     username: ${AOTR_DATABASE_USERNAME:}
     password: ${AOTR_DATABASE_PASSWORD:}
     driver-class-name: com.mysql.cj.jdbc.Driver
+  jpa:
+    properties:
+      hibernate.type.preferred_uuid_jdbc_type: CHAR
   flyway:
     enabled: ${AOTR_FLYWAY_ENABLED:false}
     locations: classpath:db/migration
@@ -31,14 +34,25 @@ aotr:
       access-token-ttl: ${AOTR_JWT_ACCESS_TOKEN_TTL:15m}
       refresh-token-ttl: ${AOTR_JWT_REFRESH_TOKEN_TTL:30d}
   ai:
+    provider: ${AOTR_AI_PROVIDER:azure}
     azure:
       enabled: ${AOTR_AZURE_ENABLED:false}
       endpoint: ${AOTR_AZURE_ENDPOINT:}
       deployment: ${AOTR_AZURE_DEPLOYMENT:}
-      api-version: ${AOTR_AZURE_API_VERSION:}
-      api-key: ${AOTR_AZURE_API_KEY:}
+      api-mode: ${AOTR_AZURE_API_MODE:responses}
+      active-deployment: ${AOTR_AZURE_ACTIVE_DEPLOYMENT:}
+      deployments:
+        light:
+          deployment: gpt-5-nano
+        standard:
+          deployment: gpt-5.5
+        heavy:
+          deployment: gpt-6-astra
       connect-timeout: ${AOTR_AZURE_CONNECT_TIMEOUT:5s}
       read-timeout: ${AOTR_AZURE_READ_TIMEOUT:30s}
+      standard-task-timeout: ${AOTR_AZURE_STANDARD_TASK_TIMEOUT:15m}
+      complex-task-timeout: ${AOTR_AZURE_COMPLEX_TASK_TIMEOUT:60m}
+      maximum-retries: ${AOTR_AZURE_MAX_RETRIES:1}
       maximum-output-tokens: ${AOTR_AZURE_MAXIMUM_OUTPUT_TOKENS:4096}
   portfolio:
     enabled: ${AOTR_PORTFOLIO_ENABLED:false}
