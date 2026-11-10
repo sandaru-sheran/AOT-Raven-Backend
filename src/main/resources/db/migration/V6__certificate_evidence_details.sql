@@ -1,0 +1,6 @@
+ALTER TABLE certificate_record
+    ADD COLUMN issued_on DATE NULL,
+    ADD COLUMN scope VARCHAR(500) NULL,
+    ADD COLUMN evidence_url VARCHAR(2048) NULL,
+    ADD COLUMN cost_cents INT NOT NULL DEFAULT 0,
+    ADD COLUMN paywall BOOLEAN NOT NULL DEFAULT FALSE;
