@@ -35,6 +35,7 @@ import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 import org.springframework.boot.web.servlet.FilterRegistrationBean;
 import com.nimbusds.jose.jwk.source.ImmutableSecret;
+import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 
 import javax.crypto.spec.SecretKeySpec;
 import java.nio.charset.StandardCharsets;
@@ -71,21 +72,28 @@ public class SecurityConfiguration {
                         org.springframework.security.config.http.SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/api/v1/health", "/api/v1/auth/**").permitAll()
-                        .anyRequest().authenticated())
-                .addFilterBefore(new OncePerRequestFilter() {
-                    @Override
-                    protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response,
-                                                    FilterChain chain) throws ServletException, IOException {
-                        if (CorrelationIdFilter.isRegistration(request)) {
-                            log.info("Registration entered security chain id={}",
-                                    CorrelationIdFilter.currentId(request));
-                        }
-                        chain.doFilter(request, response);
-                    }
-                }, SecurityContextHolderFilter.class);
+                        .anyRequest().authenticated());
+
+        // Add JwtCookieFilter BEFORE oauth2ResourceServer so the cookie is extracted first
+        http.addFilterBefore(new JwtCookieFilter(), UsernamePasswordAuthenticationFilter.class);
+
+        // Enable oauth2 resource server AFTER JwtCookieFilter is registered
         if (properties.getSigningSecret() != null && !properties.getSigningSecret().isBlank()) {
             http.oauth2ResourceServer(oauth -> oauth.jwt(jwt -> {}));
         }
+
+        http.addFilterBefore(new OncePerRequestFilter() {
+            @Override
+            protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response,
+                                            FilterChain chain) throws ServletException, IOException {
+                if (CorrelationIdFilter.isRegistration(request)) {
+                    log.info("Registration entered security chain id={}",
+                            CorrelationIdFilter.currentId(request));
+                }
+                chain.doFilter(request, response);
+            }
+        }, SecurityContextHolderFilter.class);
+
         return http.build();
     }
 
@@ -95,8 +103,9 @@ public class SecurityConfiguration {
         configuration.setAllowedMethods(List.of(
                 "GET", "POST", "PATCH", "PUT", "DELETE", "OPTIONS"));
         configuration.setAllowedHeaders(List.of(
-                "Authorization", "Content-Type", "Idempotency-Key"));
+                "Authorization", "Content-Type", "Idempotency-Key", "Cookie"));
         configuration.setAllowCredentials(true);
+        configuration.setExposedHeaders(List.of("Set-Cookie"));
         configuration.setMaxAge(3600L);
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
         source.registerCorsConfiguration("/api/**", configuration);
@@ -109,7 +118,7 @@ public class SecurityConfiguration {
         FilterRegistrationBean<RateLimitFilter> registration = new FilterRegistrationBean<>(
                 new RateLimitFilter(properties));
         registration.setOrder(-100);
-        registration.addUrlPatterns("/api/*");
+        registration.addUrlPatterns("/api/**");
         return registration;
     }
 

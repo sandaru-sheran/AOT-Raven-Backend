@@ -90,6 +90,9 @@ class AotrApplicationContextTest {
     @MockBean
     private RavenCorePackProvenanceRepository ravenProvenance;
 
+    @MockBean
+    private UserPreferencesRepository preferences;
+
     @Test
     void contextLoads() {
     }

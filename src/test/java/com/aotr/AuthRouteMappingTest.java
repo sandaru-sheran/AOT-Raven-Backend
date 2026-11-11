@@ -1,5 +1,6 @@
 package com.aotr;
 
+import com.aotr.config.JwtProperties;
 import com.aotr.controller.AuthController;
 import com.aotr.service.AuthService;
 import org.junit.jupiter.api.Test;
@@ -16,7 +17,7 @@ class AuthRouteMappingTest {
 
     @Test
     void registrationPostIsMappedToAuthController() throws Exception {
-        var mvc = MockMvcBuilders.standaloneSetup(new AuthController(mock(AuthService.class))).build();
+        var mvc = MockMvcBuilders.standaloneSetup(new AuthController(mock(AuthService.class), mock(JwtProperties.class))).build();
         var mapping = mvc.getDispatcherServlet().getWebApplicationContext()
                 .getBean(RequestMappingHandlerMapping.class);
         var request = new MockHttpServletRequest(HttpMethod.POST.name(), "/api/v1/auth/register");

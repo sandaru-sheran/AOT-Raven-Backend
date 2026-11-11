@@ -62,7 +62,7 @@ public class CurriculumServiceImpl implements CurriculumService {
                 .orElseThrow(() -> new ResourceNotFoundException("Path not found"));
         Subject subject = new Subject(owner, path, normalize(request.name()));
         subject.updateMetadata(normalize(request.name()), normalizeOptional(request.fusion()),
-                normalizeOptional(request.difficulty()), request.studyHours());
+                normalizeOptional(request.difficulty()), request.studyHours(), request.pathPlacement());
         return SubjectResponse.from(subjects.save(subject));
     }
 
@@ -71,7 +71,7 @@ public class CurriculumServiceImpl implements CurriculumService {
     public SubjectResponse updateSubject(UUID ownerId, UUID subjectId, SubjectRequest request) {
         Subject subject = ownedSubject(ownerId, subjectId);
         subject.updateMetadata(normalize(request.name()), normalizeOptional(request.fusion()),
-                normalizeOptional(request.difficulty()), request.studyHours());
+                normalizeOptional(request.difficulty()), request.studyHours(), request.pathPlacement());
         return SubjectResponse.from(subject);
     }
 

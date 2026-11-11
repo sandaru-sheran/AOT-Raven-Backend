@@ -31,6 +31,10 @@ public class Subject {
     @Column(name = "study_hours")
     private Integer studyHours;
 
+    @Enumerated(EnumType.STRING)
+    @Column(name = "path_placement", nullable = false, length = 7)
+    private SubjectPathPlacement pathPlacement = SubjectPathPlacement.INSIDE;
+
     protected Subject() {}
 
     public Subject(UserAccount owner, Path path, String name) {
@@ -46,11 +50,14 @@ public class Subject {
     public String getFusion() { return fusion; }
     public String getDifficulty() { return difficulty; }
     public Integer getStudyHours() { return studyHours; }
+    public SubjectPathPlacement getPathPlacement() { return pathPlacement; }
 
-    public void updateMetadata(String name, String fusion, String difficulty, Integer studyHours) {
+    public void updateMetadata(String name, String fusion, String difficulty, Integer studyHours,
+                               SubjectPathPlacement pathPlacement) {
         this.name = name;
         this.fusion = fusion;
         this.difficulty = difficulty;
         this.studyHours = studyHours;
+        this.pathPlacement = pathPlacement == null ? SubjectPathPlacement.INSIDE : pathPlacement;
     }
 }

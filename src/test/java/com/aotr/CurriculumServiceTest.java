@@ -6,6 +6,7 @@ import com.aotr.entity.Path;
 import com.aotr.entity.PathCode;
 import com.aotr.entity.Section;
 import com.aotr.entity.Subject;
+import com.aotr.entity.SubjectPathPlacement;
 import com.aotr.entity.UserAccount;
 import com.aotr.exception.BusinessRuleException;
 import com.aotr.repository.PathRepository;
@@ -45,10 +46,23 @@ class CurriculumServiceTest {
         when(subjects.save(any(Subject.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
         assertThat(service.createSubject(ownerId, "ai",
-                new SubjectRequest(" Secure APIs ", "security", "advanced", 20)))
-                .extracting("name", "fusion", "difficulty", "studyHours")
-                .containsExactly("Secure APIs", "security", "advanced", 20);
+                new SubjectRequest(" Secure APIs ", "security", "advanced", 20, SubjectPathPlacement.OUTSIDE)))
+                .extracting("name", "fusion", "difficulty", "studyHours", "pathPlacement")
+                .containsExactly("Secure APIs", "security", "advanced", 20, SubjectPathPlacement.OUTSIDE);
         verify(subjects).save(any(Subject.class));
+    }
+
+    @Test
+    void defaultsLegacySubjectPlacementInsideAndAllowsOwnedUpdates() {
+        UUID ownerId = UUID.randomUUID();
+        UUID subjectId = UUID.randomUUID();
+        Subject subject = new Subject(new UserAccount("learner@example.test", "hash"),
+                new Path(PathCode.AI, "AI"), "APIs");
+        when(subjects.findByIdAndOwnerId(subjectId, ownerId)).thenReturn(Optional.of(subject));
+        assertThat(subject.getPathPlacement()).isEqualTo(SubjectPathPlacement.INSIDE);
+        assertThat(service.updateSubject(ownerId, subjectId,
+                new SubjectRequest("APIs", null, null, null, SubjectPathPlacement.OUTSIDE)).pathPlacement())
+                .isEqualTo(SubjectPathPlacement.OUTSIDE);
     }
 
     @Test

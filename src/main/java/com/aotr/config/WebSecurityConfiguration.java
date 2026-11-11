@@ -18,8 +18,9 @@ public class WebSecurityConfiguration {
         configuration.setAllowedMethods(java.util.List.of(
                 "GET", "POST", "PATCH", "PUT", "DELETE", "OPTIONS"));
         configuration.setAllowedHeaders(java.util.List.of(
-                "Authorization", "Content-Type", "Idempotency-Key"));
+                "Authorization", "Content-Type", "Idempotency-Key", "Cookie"));
         configuration.setAllowCredentials(true);
+        configuration.setExposedHeaders(java.util.List.of("Set-Cookie"));
         configuration.setMaxAge(3600L);
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
         source.registerCorsConfiguration("/api/**", configuration);

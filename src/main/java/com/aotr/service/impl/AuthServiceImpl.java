@@ -5,6 +5,7 @@ import com.aotr.dto.request.LoginRequest;
 import com.aotr.dto.request.RefreshRequest;
 import com.aotr.dto.request.RegisterRequest;
 import com.aotr.dto.response.AuthResponse;
+import com.aotr.dto.response.SessionResponse;
 import com.aotr.entity.RefreshToken;
 import com.aotr.entity.UserAccount;
 import com.aotr.entity.UserAccountStatus;
@@ -30,6 +31,7 @@ import java.time.Instant;
 import java.util.Base64;
 import java.util.HexFormat;
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ThreadLocalRandom;
@@ -109,10 +111,25 @@ public class AuthServiceImpl implements AuthService {
 
     @Override
     @Transactional
-    public void logout(RefreshRequest request) {
+    public void logout(String refreshToken) {
+        if (refreshToken == null || refreshToken.isBlank()) {
+            return;
+        }
         refreshTokens.findByTokenHashAndRevokedAtIsNullAndExpiresAtAfter(
-                        hash(request.refreshToken()), clock.instant())
+                        hash(refreshToken), clock.instant())
                 .ifPresent(token -> token.revoke(clock.instant()));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Optional<SessionResponse> getSession(String userId) {
+        return users.findById(UUID.fromString(userId))
+                .filter(user -> user.getStatus() == UserAccountStatus.ACTIVE)
+                .map(user -> new SessionResponse(
+                        user.getId(),
+                        user.getEmail(),
+                        clock.instant().plus(jwtProperties.getAccessTokenTtl())
+                ));
     }
 
     private AuthResponse issueSession(UserAccount user) {
