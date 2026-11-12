@@ -2,7 +2,6 @@ package com.aotr.service.impl;
 
 import com.aotr.config.JwtProperties;
 import com.aotr.dto.request.LoginRequest;
-import com.aotr.dto.request.RefreshRequest;
 import com.aotr.dto.request.RegisterRequest;
 import com.aotr.dto.response.AuthResponse;
 import com.aotr.dto.response.SessionResponse;
@@ -96,9 +95,12 @@ public class AuthServiceImpl implements AuthService {
 
     @Override
     @Transactional
-    public AuthResponse refresh(RefreshRequest request) {
+    public AuthResponse refresh(String refreshToken) {
+        if (refreshToken == null || refreshToken.isBlank()) {
+            throw new AuthenticationFailureException();
+        }
         Instant now = clock.instant();
-        String hash = hash(request.refreshToken());
+        String hash = hash(refreshToken);
         RefreshToken current = refreshTokens
                 .findByTokenHashAndRevokedAtIsNullAndExpiresAtAfter(hash, now)
                 .orElseThrow(AuthenticationFailureException::new);

@@ -2,7 +2,6 @@ package com.aotr.controller;
 
 import com.aotr.config.JwtProperties;
 import com.aotr.dto.request.LoginRequest;
-import com.aotr.dto.request.RefreshRequest;
 import com.aotr.dto.request.RegisterRequest;
 import com.aotr.dto.response.AuthResponse;
 import com.aotr.dto.response.SessionResponse;
@@ -55,9 +54,10 @@ public class AuthController {
     }
 
     @PostMapping("/refresh")
-    ResponseEntity<Void> refresh(@Valid @RequestBody RefreshRequest request,
+    ResponseEntity<Void> refresh(HttpServletRequest httpRequest,
                                  HttpServletResponse httpResponse) {
-        AuthResponse response = authService.refresh(request);
+        String refreshToken = CookieHelper.getRefreshToken(httpRequest).orElse(null);
+        AuthResponse response = authService.refresh(refreshToken);
         setAuthCookies(httpResponse, response);
         return ResponseEntity.ok().build();
     }
