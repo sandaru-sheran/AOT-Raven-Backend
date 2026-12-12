@@ -8,7 +8,10 @@ public record PreferencesResponse(
         String inputMode,
         String speechRecognition,
         String backgroundEffect,
-        String encounterPreference
+        String encounterPreference,
+        String aiProviderType,
+        String aiBaseUrl,
+        boolean aiKeyConfigured
 ) {
     public static PreferencesResponse from(UserPreferences prefs) {
         return new PreferencesResponse(
@@ -17,7 +20,10 @@ public record PreferencesResponse(
                 prefs.getInputMode().name(),
                 prefs.getSpeechRecognition().name(),
                 prefs.getBackgroundEffect(),
-                prefs.getEncounterPreference()
+                prefs.getEncounterPreference(),
+                prefs.getAiProviderType() == null ? null : prefs.getAiProviderType().name(),
+                prefs.getAiBaseUrl(),
+                prefs.getAiApiKey() != null && !prefs.getAiApiKey().isBlank()
         );
     }
 }
